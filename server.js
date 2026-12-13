@@ -87,16 +87,16 @@ function estimate(input, reportFactor = 1) {
   };
 }
 
-app.get("/api/health", (_req, res) => res.json({ ok: true, app: "Cyxhunter TNVS Pulse", version: "3.0.0", supabase: !!supabase }));
+app.get("/api/health", (_req, res) => res.json({ ok: true, app: "Cyxhunter TNVS Pulse", version: "4.0.0", supabase: !!supabase }));
 app.get("/api/areas", (_req, res) => res.json(AREAS));
 
 
 // OSRM road-network routing between representative area centroids.
 const ROUTING_BASE_URL = (process.env.ROUTING_BASE_URL || "https://router.project-osrm.org").replace(/\/$/, "");
-const FARE_BASE = Number(process.env.FARE_BASE_PHP || 50);
-const FARE_PER_KM = Number(process.env.FARE_PER_KM_PHP || 15);
+const FARE_BASE = Number(process.env.FARE_BASE_PHP || 65);
+const FARE_PER_KM = Number(process.env.FARE_PER_KM_PHP || 25);
 const FARE_PER_MIN = Number(process.env.FARE_PER_MIN_PHP || 2);
-const FARE_MINIMUM = Number(process.env.FARE_MINIMUM_PHP || 80);
+const FARE_MINIMUM = Number(process.env.FARE_MINIMUM_PHP || 80);\nconst DISTANCE_BUFFER_KM = Number(process.env.DISTANCE_BUFFER_KM || 3);
 async function getRoadRoute(originName, destinationName) {
   const origin=AREAS.find(a=>a.name===originName), destination=AREAS.find(a=>a.name===destinationName);
   if(!origin || !destination) throw new Error("Choose valid pickup and destination areas.");
@@ -134,8 +134,13 @@ app.post("/api/estimate", async (req, res) => {
     const weatherFactor=req.body.weather==="heavy_rain"?1.35:req.body.weather==="rain"?1.18:1.0;
     const tripMinutes=Math.round(route.baseDurationMin*trafficFactor*weatherFactor);
     const fareMultiplier=req.body.weather==="heavy_rain"?1.15:req.body.weather==="rain"?1.08:1.0;
-    const fareMid=Math.max(FARE_MINIMUM,(FARE_BASE+route.distanceKm*FARE_PER_KM+tripMinutes*FARE_PER_MIN)*fareMultiplier);
-    result.destination=req.body.destination; result.distanceKm=route.distanceKm; result.routeGeometry=route.routeGeometry;
+    const chargeableDistanceKm = route.distanceKm + DISTANCE_BUFFER_KM;
+    const fareMid=Math.max(FARE_MINIMUM,(FARE_BASE+chargeableDistanceKm*FARE_PER_KM+tripMinutes*FARE_PER_MIN)*fareMultiplier);
+    result.destination=req.body.destination;
+    result.actualRoadDistanceKm=route.distanceKm;
+    result.distanceBufferKm=DISTANCE_BUFFER_KM;
+    result.distanceKm=chargeableDistanceKm;
+    result.routeGeometry=route.routeGeometry;
     result.tripMinutesMin=Math.max(1,Math.round(tripMinutes*.85)); result.tripMinutesMax=Math.round(tripMinutes*1.2);
     result.fareMin=Math.round(fareMid*.85/5)*5; result.fareMax=Math.round(fareMid*1.15/5)*5;
     result.distanceNote="Road distance is calculated between representative pickup and destination area points, not exact street addresses.";

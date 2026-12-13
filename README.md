@@ -86,7 +86,7 @@ Do not claim real-time supply, live Grab integration, or platform affiliation un
 - OSRM duration is a baseline route duration; the app applies a simple time/weather multiplier and does not receive live traffic speeds.
 - Fare is indicative only, using configurable assumptions rather than official provider rates.
 
-Optional Render environment variables: `ROUTING_BASE_URL`, `FARE_BASE_PHP` (default 50), `FARE_PER_KM_PHP` (default 15), `FARE_PER_MIN_PHP` (default 2), and `FARE_MINIMUM_PHP` (default 80). The public OSRM demo server is for reasonable testing, not high-volume production; use a properly hosted routing service for production.
+Optional Render environment variables: `ROUTING_BASE_URL`, `FARE_BASE_PHP` (default 65), `FARE_PER_KM_PHP` (default 25), `FARE_PER_MIN_PHP` (default 2), and `FARE_MINIMUM_PHP` (default 80), plus `DISTANCE_BUFFER_KM` (default 3). The displayed/chargeable distance adds the 3 km buffer to the OSRM road distance; the map geometry remains the OSRM route. The public OSRM demo server is for reasonable testing, not high-volume production; use a properly hosted routing service for production.
 
 
 ## V3 dashboard interface
