@@ -1,5 +1,6 @@
 const express = require("express");
 const path = require("path");
+const https = require("https");
 const { createClient } = require("@supabase/supabase-js");
 
 const app = express();
@@ -87,7 +88,7 @@ function estimate(input, reportFactor = 1) {
   };
 }
 
-app.get("/api/health", (_req, res) => res.json({ ok: true, app: "Cyxhunter TNVS Pulse", version: "4.0.0", supabase: !!supabase }));
+app.get("/api/health", (_req, res) => res.json({ ok: true, app: "Cyxhunter TNVS Pulse", version: "4.1.0", supabase: !!supabase }));
 app.get("/api/areas", (_req, res) => res.json(AREAS));
 
 
@@ -96,16 +97,34 @@ const ROUTING_BASE_URL = (process.env.ROUTING_BASE_URL || "https://router.projec
 const FARE_BASE = Number(process.env.FARE_BASE_PHP || 65);
 const FARE_PER_KM = Number(process.env.FARE_PER_KM_PHP || 25);
 const FARE_PER_MIN = Number(process.env.FARE_PER_MIN_PHP || 2);
-const FARE_MINIMUM = Number(process.env.FARE_MINIMUM_PHP || 80);
+const FARE_MINIMUM = Number(process.env.FARE_MINIMUM_PHP || 65);
 const DISTANCE_BUFFER_KM = Number(process.env.DISTANCE_BUFFER_KM || 3);
 async function getRoadRoute(originName, destinationName) {
   const origin=AREAS.find(a=>a.name===originName), destination=AREAS.find(a=>a.name===destinationName);
   if(!origin || !destination) throw new Error("Choose valid pickup and destination areas.");
   if(originName===destinationName) throw new Error("Pickup and destination must be different.");
   const url=`${ROUTING_BASE_URL}/route/v1/driving/${origin.lon},${origin.lat};${destination.lon},${destination.lat}?overview=full&geometries=geojson&alternatives=true&steps=false`;
-  const response=await fetch(url,{headers:{"User-Agent":"Cyxhunter-TNVS-Pulse/2.0"}});
-  if(!response.ok) throw new Error("Road routing service is temporarily unavailable.");
-  const data=await response.json();
+  // Use Node's https client rather than global fetch. This avoids undici
+  // fetch transport failures on some hosted Node runtimes and gives clearer errors.
+  const data = await new Promise((resolve, reject) => {
+    const request = https.get(url, {
+      headers: { "User-Agent": "Cyxhunter-TNVS-Pulse/4.1", "Accept": "application/json" },
+      timeout: 15000
+    }, response => {
+      let body = "";
+      response.setEncoding("utf8");
+      response.on("data", chunk => { body += chunk; });
+      response.on("end", () => {
+        if (response.statusCode < 200 || response.statusCode >= 300) {
+          return reject(new Error(`Road routing service returned HTTP ${response.statusCode}.`));
+        }
+        try { resolve(JSON.parse(body)); }
+        catch { reject(new Error("Road routing service returned invalid JSON.")); }
+      });
+    });
+    request.on("timeout", () => request.destroy(new Error("Road routing request timed out after 15 seconds.")));
+    request.on("error", error => reject(new Error(`Road routing connection failed: ${error.code || error.message}`)));
+  });
   if(data.code!=="Ok" || !data.routes?.length) throw new Error("No drivable road route was found.");
   const route=data.routes.slice().sort((a,b)=>a.duration-b.duration)[0];
   return {distanceKm:Math.round(route.distance/100)/10,baseDurationMin:Math.max(1,Math.round(route.duration/60)),routeGeometry:route.geometry};

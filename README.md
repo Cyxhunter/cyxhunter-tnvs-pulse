@@ -86,7 +86,7 @@ Do not claim real-time supply, live Grab integration, or platform affiliation un
 - OSRM duration is a baseline route duration; the app applies a simple time/weather multiplier and does not receive live traffic speeds.
 - Fare is indicative only, using configurable assumptions rather than official provider rates.
 
-Optional Render environment variables: `ROUTING_BASE_URL`, `FARE_BASE_PHP` (default 65), `FARE_PER_KM_PHP` (default 25), `FARE_PER_MIN_PHP` (default 2), and `FARE_MINIMUM_PHP` (default 80), plus `DISTANCE_BUFFER_KM` (default 3). The displayed/chargeable distance adds the 3 km buffer to the OSRM road distance; the map geometry remains the OSRM route. The public OSRM demo server is for reasonable testing, not high-volume production; use a properly hosted routing service for production.
+Optional Render environment variables: `ROUTING_BASE_URL`, `FARE_BASE_PHP` (default 65), `FARE_PER_KM_PHP` (default 25), `FARE_PER_MIN_PHP` (default 2), and `FARE_MINIMUM_PHP` (default 65), plus `DISTANCE_BUFFER_KM` (default 3). The displayed/chargeable distance adds the 3 km buffer to the OSRM road distance; the map geometry remains the OSRM route. The public OSRM demo server is for reasonable testing, not high-volume production; use a properly hosted routing service for production.
 
 
 ## V3 dashboard interface
@@ -106,3 +106,10 @@ Run the updated `supabase/schema.sql` in Supabase SQL Editor. It includes `ALTER
 The OSRM route currently runs between representative area-centroid coordinates, not exact door-to-door street addresses. OSRM duration is a baseline and is not live traffic. The displayed fare uses configurable sample assumptions and is not an official TNVS quote. Configure fare assumptions only after checking provider disclosures and label them as estimates.
 
 The public OSRM demo server and public OpenStreetMap tile server are intended for reasonable use and testing, not guaranteed high-volume production. For public scale, host routing or use a contracted provider and observe their usage policies.
+
+
+## V4.1 maintenance update
+- Minimum fare default is now PHP 65.
+- Chargeable distance continues to add 3 km to OSRM road distance by default.
+- Routing requests use Node's native HTTPS client with a 15-second timeout and clearer connection errors instead of global fetch.
+- Optional Render override: `FARE_MINIMUM_PHP=65`. If this variable is already set to 80 in Render, update it to 65 or remove it to use the new default.
