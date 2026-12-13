@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#06172d">
+  <meta name="description" content="Estimate Metro Manila TNVS booking wait, road distance and indicative fares with Cyxhunter TNVS Pulse.">
+  <title>Cyxhunter TNVS Pulse | Booking Time, Fare & Road Distance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#home"><span class="brandmark">⌖</span><span><strong>CYXHUNTER <b>TNVS PULSE</b></strong><small>METRO MANILA BOOKING TIME • FARE • ROAD DISTANCE</small></span></a>
+  <nav><a class="active" href="#home">Home</a><a href="#outlook">Traffic & Demand</a><a href="#reports">Reports</a><a href="#routeMap">Map</a><a href="#about">About</a></nav>
+</header>
+<main id="home">
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">METRO MANILA • TNVS ESTIMATOR</div>
+      <h1>Estimate your TNVS<br><em>booking time, distance</em><br>and fare.</h1>
+      <p>Plan your ride with estimated driver wait, road-route distance in kilometers, trip duration and fare in Philippine pesos.</p>
+      <div class="hero-pills"><span>23 Metro Manila zones</span><span>Road-network routing</span><span>Community-powered insights</span></div>
+    </div>
+    <div class="hero-visual"><div class="city-glow"></div><div class="hero-route"><i></i><i></i><i></i><i></i></div><div class="hero-car">🚘</div><div class="hero-caption">NATIONAL CAPITAL REGION <b>PHILIPPINES</b></div></div>
+  </section>
+
+  <section class="primary-grid">
+    <article class="panel form-panel">
+      <div class="panel-heading"><div><span class="step">01 / PLAN YOUR RIDE</span><h2>Ride details</h2></div><span class="tag">FREE ESTIMATE</span></div>
+      <form id="estimateForm">
+        <label for="pickup">Pickup area <span>Required</span></label>
+        <select id="pickup" required><option value="">Loading pickup areas…</option></select>
+        <label for="destination">Destination area <span>Required</span></label>
+        <select id="destination" required><option value="">Select destination</option></select>
+        <div class="two">
+          <div><label for="date">Booking date</label><input type="date" id="date" required></div>
+          <div><label for="time">Booking time</label><input type="time" id="time" required></div>
+        </div>
+        <label for="weather">Weather / local conditions</label>
+        <select id="weather"><option value="normal">Normal conditions</option><option value="rain">Rain</option><option value="heavy_rain">Heavy rain / severe weather</option><option value="event">Major event nearby</option><option value="holiday">Holiday / special day</option></select>
+        <button class="primary" type="submit" id="estimateButton">Estimate booking, distance & fare <span>→</span></button>
+        <p class="micro">This is an independent estimate, not a TNVS booking or live driver-availability service.</p>
+      </form>
+    </article>
+
+    <article class="panel result-panel" id="resultPanel">
+      <div class="panel-heading"><div><span class="step">02 / YOUR ESTIMATE</span><h2>Booking estimate result</h2></div><span class="tag muted" id="resultStatus">AWAITING INPUT</span></div>
+      <div class="empty" id="emptyState"><div class="empty-icon">⌖</div><h3>Your ride estimate will appear here</h3><p>Choose your pickup, destination, date and time to calculate a road route, estimated booking wait and indicative fare.</p></div>
+      <div id="result" class="hidden">
+        <div class="route-label"><span id="routeFrom">Pickup</span><b>→</b><span id="routeTo">Destination</span></div>
+        <div class="result-cards">
+          <div class="stat-card cyan"><span>Estimated booking wait</span><strong id="waitRange">—</strong><small>Minutes to driver match</small></div>
+          <div class="stat-card green"><span>Road distance</span><strong id="distanceKm">—</strong><small>OpenStreetMap road route</small></div>
+          <div class="stat-card gold"><span>Estimated fare</span><strong id="fareRange">—</strong><small>Indicative total in PHP</small></div>
+        </div>
+        <div class="mini-stats">
+          <div><span>Driver travel to pickup</span><b id="pickupTime">—</b></div>
+          <div><span>Estimated total trip</span><b id="tripTime">—</b></div>
+          <div><span>Booking difficulty</span><b id="demand">—</b></div>
+        </div>
+        <div class="fare-breakdown">
+          <div class="breakdown-title">Journey & fare estimate <span>MODELLED</span></div>
+          <div class="break-row"><span>Estimated route distance</span><b id="breakDistance">—</b></div>
+          <div class="break-row"><span>Estimated trip duration</span><b id="breakDuration">—</b></div>
+          <div class="break-row"><span>Indicative fare range</span><b id="breakFare">—</b></div>
+          <p id="estimateNote" class="disclaimer"></p>
+        </div>
+        <div class="recommend"><span>✦</span><div><b id="tipTitle">Booking insight</b><p id="tipText">—</p></div></div>
+        <div class="result-actions"><button type="button" class="secondary" id="mapButton">View route on map</button><button type="button" class="secondary" id="shareButton">Share result</button></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="secondary-grid" id="outlook">
+    <article class="panel demand-panel">
+      <div class="panel-heading"><div><span class="step">METRO MANILA OUTLOOK</span><h2>Booking demand by time of day</h2></div></div>
+      <div class="demand-list">
+        <div><span>☀ Morning <small>5 AM–9 AM</small></span><b class="high">High</b><strong>10–25 min</strong></div>
+        <div><span>☀ Midday <small>9 AM–4 PM</small></span><b class="low">Low–Moderate</b><strong>3–10 min</strong></div>
+        <div><span>🌇 Afternoon <small>4 PM–6 PM</small></span><b class="high">High</b><strong>12–30 min</strong></div>
+        <div><span>☾ Evening <small>6 PM–10 PM</small></span><b class="medium">Moderate–High</b><strong>8–20 min</strong></div>
+        <div><span>☾ Late night <small>10 PM–5 AM</small></span><b class="low">Low</b><strong>2–8 min</strong></div>
+      </div>
+      <p class="micro">Indicative heuristic ranges only. These are not live provider availability measurements.</p>
+    </article>
+    <article class="panel map-panel" id="routeMap">
+      <div class="panel-heading"><div><span class="step">ROAD-ROUTE VISUALIZATION</span><h2>Selected journey map</h2></div><span class="tag">OPENSTREETMAP</span></div>
+      <div id="map" class="map"><div class="map-placeholder">Your selected road route will appear here after you calculate an estimate.</div></div>
+      <p class="micro">Route endpoints use representative area coordinates. Exact street-address and map-pin routing is a future enhancement.</p>
+    </article>
+  </section>
+
+  <section class="bottom-grid" id="reports">
+    <article class="panel report-panel">
+      <div class="panel-heading"><div><span class="step">03 / HELP THE COMMUNITY</span><h2>Submit a booking report</h2></div><span class="tag">COMMUNITY DATA</span></div>
+      <p class="sub">Share an actual experience to help improve estimates. Do not include personal or sensitive information.</p>
+      <form id="reportForm" class="report-form">
+        <div><label for="reportPickup">Pickup area</label><select id="reportPickup" required></select></div>
+        <div><label for="actualWait">Actual wait (minutes)</label><input id="actualWait" type="number" min="0" max="120" placeholder="e.g. 12" required></div>
+        <div><label for="actualDistance">Road distance (km), if known</label><input id="actualDistance" type="number" min="0" max="150" step="0.1" placeholder="Optional"></div>
+        <div><label for="actualFare">Fare paid (PHP), if known</label><input id="actualFare" type="number" min="0" max="20000" step="1" placeholder="Optional"></div>
+        <div><label for="outcome">Booking result</label><select id="outcome"><option value="booked">Driver accepted</option><option value="no_driver">No driver found</option><option value="cancelled">Driver cancelled</option></select></div>
+        <button class="secondary" type="submit">Submit community report</button>
+      </form>
+      <div id="reportMessage" class="message" role="status"></div>
+      <div id="communitySummary" class="community-summary">Community reporting is being initialized.</div>
+    </article>
+    <article class="panel tips-panel">
+      <div class="panel-heading"><div><span class="step">RIDE SMARTER</span><h2>Tips for faster booking</h2></div></div>
+      <ul class="tips"><li>Allow extra time during morning and evening rush hours.</li><li>Choose a safe, accessible pickup point with clear landmarks.</li><li>Expect longer waits during heavy rain and major events.</li><li>Compare off-peak departure times when your schedule is flexible.</li><li>Use road distance, not straight-line distance, when planning a trip.</li></ul>
+    </article>
+  </section>
+
+  <section class="sources" id="about"><b>Data & methodology</b><a href="https://www.tomtom.com/traffic-index/city/manila/" target="_blank" rel="noopener">TomTom Traffic Index – Manila</a><a href="https://cpbrd.congress.gov.ph/wp-content/uploads/2024/10/FF2024-23-Traffic-Congestions-in-MM.pdf" target="_blank" rel="noopener">CPBRD – Metro Manila Traffic Congestion</a><a href="https://project-osrm.org/" target="_blank" rel="noopener">OSRM routing engine</a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap attribution</a></section>
+</main>
+<footer><span>© <span id="year"></span> CYXHUNTER TNVS PULSE</span><span>Independent planning tool • Not affiliated with any TNVS platform</span></footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="/app.js"></script>
+</body></html>

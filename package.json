@@ -1,0 +1,16 @@
+{
+  "name": "cyxhunter-tnvs-pulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Metro Manila TNVS booking wait-time estimator",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "express": "^4.21.2"
+  }
+}
