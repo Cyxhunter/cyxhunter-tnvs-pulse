@@ -113,3 +113,11 @@ The public OSRM demo server and public OpenStreetMap tile server are intended fo
 - Chargeable distance continues to add 3 km to OSRM road distance by default.
 - Routing requests use Node's native HTTPS client with a 15-second timeout and clearer connection errors instead of global fetch.
 - Optional Render override: `FARE_MINIMUM_PHP=65`. If this variable is already set to 80 in Render, update it to 65 or remove it to use the new default.
+
+
+## V4.2 trip-time adjustment
+
+- Adds a fixed 16-minute allowance to the traffic/weather-adjusted OSRM trip duration.
+- The displayed estimated trip-time range is calculated from this adjusted duration.
+- The fare time component also uses the adjusted duration because the 16-minute allowance is included before fare calculation.
+- This is a planning buffer, not live traffic measurement.

@@ -88,7 +88,7 @@ function estimate(input, reportFactor = 1) {
   };
 }
 
-app.get("/api/health", (_req, res) => res.json({ ok: true, app: "Cyxhunter TNVS Pulse", version: "4.1.0", supabase: !!supabase }));
+app.get("/api/health", (_req, res) => res.json({ ok: true, app: "Cyxhunter TNVS Pulse", version: "4.2.0", supabase: !!supabase }));
 app.get("/api/areas", (_req, res) => res.json(AREAS));
 
 
@@ -108,7 +108,7 @@ async function getRoadRoute(originName, destinationName) {
   // fetch transport failures on some hosted Node runtimes and gives clearer errors.
   const data = await new Promise((resolve, reject) => {
     const request = https.get(url, {
-      headers: { "User-Agent": "Cyxhunter-TNVS-Pulse/4.1", "Accept": "application/json" },
+      headers: { "User-Agent": "Cyxhunter-TNVS-Pulse/4.2", "Accept": "application/json" },
       timeout: 15000
     }, response => {
       let body = "";
@@ -152,7 +152,8 @@ app.post("/api/estimate", async (req, res) => {
     const hour=new Date(req.body.datetime).getHours();
     const trafficFactor=((hour>=7&&hour<9)||(hour>=17&&hour<20))?1.45:((hour>=6&&hour<11)||(hour>=16&&hour<21)?1.2:1.0);
     const weatherFactor=req.body.weather==="heavy_rain"?1.35:req.body.weather==="rain"?1.18:1.0;
-    const tripMinutes=Math.round(route.baseDurationMin*trafficFactor*weatherFactor);
+    const BASE_TRIP_TIME_BUFFER_MINUTES = 16;
+    const tripMinutes=Math.round(route.baseDurationMin*trafficFactor*weatherFactor) + BASE_TRIP_TIME_BUFFER_MINUTES;
     const fareMultiplier=req.body.weather==="heavy_rain"?1.15:req.body.weather==="rain"?1.08:1.0;
     const chargeableDistanceKm = route.distanceKm + DISTANCE_BUFFER_KM;
     const fareMid=Math.max(FARE_MINIMUM,(FARE_BASE+chargeableDistanceKm*FARE_PER_KM+tripMinutes*FARE_PER_MIN)*fareMultiplier);
