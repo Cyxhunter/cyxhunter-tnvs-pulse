@@ -96,7 +96,8 @@ const ROUTING_BASE_URL = (process.env.ROUTING_BASE_URL || "https://router.projec
 const FARE_BASE = Number(process.env.FARE_BASE_PHP || 65);
 const FARE_PER_KM = Number(process.env.FARE_PER_KM_PHP || 25);
 const FARE_PER_MIN = Number(process.env.FARE_PER_MIN_PHP || 2);
-const FARE_MINIMUM = Number(process.env.FARE_MINIMUM_PHP || 80);\nconst DISTANCE_BUFFER_KM = Number(process.env.DISTANCE_BUFFER_KM || 3);
+const FARE_MINIMUM = Number(process.env.FARE_MINIMUM_PHP || 80);
+const DISTANCE_BUFFER_KM = Number(process.env.DISTANCE_BUFFER_KM || 3);
 async function getRoadRoute(originName, destinationName) {
   const origin=AREAS.find(a=>a.name===originName), destination=AREAS.find(a=>a.name===destinationName);
   if(!origin || !destination) throw new Error("Choose valid pickup and destination areas.");
